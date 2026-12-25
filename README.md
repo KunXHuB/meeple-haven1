@@ -100,7 +100,7 @@ node app.js
 
 ---
 
-## 👥 สมาชิกทีม (กลุ่มเกรด4อยู่ไหน)
+## 👥 สมาชิกทีม (กลุ่มเกรดAอยู่ไหน)
 
 1. **Navapon Seesuntud** — Team Lead / Frontend ([GitHub / Resume](https://kunxhub.github.io/Resume/))
 2. **Amy Paosukprasert** — Frontend Developer ([GitHub](https://github.com/Amy-Pao))
