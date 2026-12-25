@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="th" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>เข้าสู่ระบบ Admin | Meeple Haven</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav class="navbar navbar-expand-lg mh-bs-nav">
+  <div class="container">
+    <a class="brand navbar-brand text-light" href="index.html">
+      <span class="dot">🎲</span>Meeple Haven
+    </a>
+    <a href="index.html" class="btn btn-ghost btn-sm">← กลับหน้าแรก</a>
+  </div>
+</nav>
+
+<main class="container flex-grow-1 d-flex align-items-center justify-content-center py-5">
+  <div class="panel p-4 p-md-5 w-100" style="max-width:440px">
+    <div class="text-center mb-4">
+      <span class="kicker" style="justify-content:center">Admin Portal</span>
+      <h2 class="mb-2" style="font-size:1.8rem">เข้าสู่ระบบหลังบ้าน</h2>
+      <p class="text-secondary small mb-0">กรอกชื่อผู้ใช้และรหัสผ่านผู้ดูแลระบบเพื่อจัดการบอร์ดเกม</p>
+    </div>
+
+    <div id="loginErr" class="alert alert-danger d-none py-2 small" role="alert"></div>
+
+    <form id="loginForm" novalidate>
+      <div class="mb-3">
+        <label for="uName" class="form-label text-secondary small">ชื่อผู้ใช้ (Username)</label>
+        <input type="text" class="form-control" id="uName" placeholder="" required autocomplete="username">
+      </div>
+      <div class="mb-4">
+        <label for="uPass" class="form-label text-secondary small">รหัสผ่าน (Password)</label>
+        <input type="password" class="form-control" id="uPass" placeholder="" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">เข้าสู่ระบบ →</button>
+    </form>
+  </div>
+</main>
+
+<script>
+  // เปลี่ยนชื่อผู้ใช้และรหัสผ่าน Admin ได้ตรงนี้
+  const ADMIN_USER = 'kunbaraa';
+  const ADMIN_PASS = 'kunbaraa123';
+
+  // ถ้าล็อกอินค้างไว้อยู่แล้ว ให้เด้งไปหน้าจัดการทันที
+  if (sessionStorage.getItem('mh_admin') === 'true') {
+    location.replace('manage.html');
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const u = document.getElementById('uName').value.trim();
+    const p = document.getElementById('uPass').value;
+    const err = document.getElementById('loginErr');
+
+    if (u === ADMIN_USER && p === ADMIN_PASS) {
+      sessionStorage.setItem('mh_admin', 'true');
+      sessionStorage.setItem('mh_admin_user', u);
+      location.href = 'manage.html';
+    } else {
+      err.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+      err.classList.remove('d-none');
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="th" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>เพิ่ม / แก้ไขบอร์ดเกม | Meeple Haven</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    if (sessionStorage.getItem('mh_admin') !== 'true') {
+      location.replace('admin.html');
+    }
+  </script>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg mh-bs-nav sticky-top">
+  <div class="container">
+    <div class="d-flex align-items-center gap-3">
+      <a class="brand navbar-brand text-light me-0" href="index.html">
+        <span class="dot">🎲</span>Meeple Haven
+      </a>
+      <span id="adminBadge" class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill" style="background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.45);color:#f8fafc;font-size:0.85rem;font-weight:600;white-space:nowrap;">
+        <span style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;display:inline-block;"></span>
+        <span id="adminBadgeName">admin</span>
+      </span>
+    </div>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="เมนู">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto gap-lg-2 mt-3 mt-lg-0">
+        <li class="nav-item"><a class="nav-link" href="index.html">หน้าแรก</a></li>
+        <li class="nav-item"><a class="nav-link" href="index.html#shop">ร้านเกม</a></li>
+        <li class="nav-item"><a class="nav-link" href="manage.html">จัดการเกม</a></li>
+        <li class="nav-item"><a class="nav-link active fw-semibold text-warning" href="form.html">+ เพิ่มเกมใหม่</a></li>
+        <li class="nav-item d-flex align-items-center">
+          <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" id="adminLogoutBtn">ออกจากระบบ</button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-5" style="padding-top:110px !important;">
+  <div class="mb-4">
+    <span class="kicker" id="formKicker">Create</span>
+    <h2 id="formTitle" class="mb-1">เพิ่มบอร์ดเกมใหม่</h2>
+    <p class="text-secondary mb-0">กรอกข้อมูลเกมให้ครบถ้วนแล้วกดบันทึกเพื่อส่งไปยังฐานข้อมูล MongoDB</p>
+  </div>
+
+  <div id="alertBox" class="alert d-none" role="alert"></div>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-8">
+      <form id="gameForm" class="panel p-4" novalidate>
+        <div class="row g-3">
+          <div class="col-12">
+            <label for="fName" class="form-label">ชื่อบอร์ดเกม *</label>
+            <input type="text" class="form-control" id="fName" placeholder="เช่น Catan (TH) นักบุกเบิกแห่งคาทาน">
+            <div class="invalid-feedback" id="errName">กรุณากรอกชื่อเกมอย่างน้อย 2 ตัวอักษร</div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label for="fCat" class="form-label">หมวดหมู่ *</label>
+            <select class="form-select" id="fCat">
+              <option value="">-- เลือกหมวดหมู่ --</option>
+              <option value="family">ครอบครัว (family)</option>
+              <option value="strategy">วางแผน (strategy)</option>
+              <option value="party">ปาร์ตี้ (party)</option>
+              <option value="coop">ร่วมมือ (coop)</option>
+            </select>
+            <div class="invalid-feedback">กรุณาเลือกหมวดหมู่เกม</div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label for="fPrice" class="form-label">ราคาซื้อ (บาท) *</label>
+            <input type="number" class="form-control" id="fPrice" min="0" step="1" placeholder="เช่น 950">
+            <div class="invalid-feedback">กรุณากรอกราคาเป็นตัวเลขตั้งแต่ 0 ขึ้นไป</div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label for="fStock" class="form-label">จำนวนคงเหลือในสต๊อก (ชิ้น) *</label>
+            <input type="number" class="form-control" id="fStock" min="0" step="1" value="10" placeholder="เช่น 10">
+            <div class="invalid-feedback">กรุณากรอกจำนวนสต๊อกตั้งแต่ 0 ขึ้นไป</div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label for="fSold" class="form-label">จำนวนที่ขายไปแล้ว (ชิ้น)</label>
+            <input type="number" class="form-control" id="fSold" min="0" step="1" value="0" placeholder="เช่น 0">
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label for="fPlayers" class="form-label">จำนวนผู้เล่น / ภาษา</label>
+            <input type="text" class="form-control" id="fPlayers" placeholder="เช่น 2-4 คน · 45 นาที">
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label for="fEmoji" class="form-label">อีโมจิสำรอง (ใช้เมื่อไม่มีรูป)</label>
+            <input type="text" class="form-control" id="fEmoji" placeholder="🎲" maxlength="4">
+          </div>
+
+          <div class="col-12">
+            <label for="fImg" class="form-label">ลิงก์รูปภาพ (URL)</label>
+            <input type="url" class="form-control" id="fImg" placeholder="https://example.com/game-cover.jpg">
+            <div class="invalid-feedback">URL รูปภาพต้องขึ้นต้นด้วย http:// หรือ https://</div>
+          </div>
+
+          <div class="col-12">
+            <label for="fBg" class="form-label">โทนสีพื้นหลังการ์ด</label>
+            <select class="form-select" id="fBg">
+              <option value="linear-gradient(135deg,#ffb545,#ff6b4a)">ส้ม–เหลือง (Amber/Coral)</option>
+              <option value="linear-gradient(135deg,#2dd4bf,#0e8a86)">เขียว–ฟ้า (Teal)</option>
+              <option value="linear-gradient(135deg,#a78bfa,#5b21b6)">ม่วง (Violet)</option>
+              <option value="linear-gradient(135deg,#f472b6,#9d174d)">ชมพู (Pink)</option>
+              <option value="linear-gradient(135deg,#60a5fa,#1e40af)">น้ำเงิน (Blue)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 justify-content-between mt-4">
+          <a href="manage.html" class="btn btn-ghost">← กลับหน้ารายการ</a>
+          <button type="submit" class="btn btn-primary" id="submitBtn">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="col-12 col-lg-4">
+      <div class="game h-auto">
+        <div class="text-secondary small mb-2">ตัวอย่างการแสดงผลหน้าเว็บ</div>
+        <div class="art" id="pvArt" style="background:linear-gradient(135deg,#ffb545,#ff6b4a)">
+          <span class="tag-cat" style="left:auto;right:10px" id="pvCat">หมวดหมู่</span>
+          <img id="pvImg" alt="" class="d-none" onerror="this.classList.add('d-none')">
+          <span id="pvEmoji">🎲</span>
+        </div>
+        <h4 id="pvName">ชื่อบอร์ดเกม</h4>
+        <div class="meta" id="pvMeta">ภาษาไทย</div>
+        <div class="price-line">
+          <small>ราคาซื้อ (เช่า <span id="pvRent">฿60</span>)</small>
+          <b id="pvPrice">฿0</b>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const CAT_LABEL = { family: 'ครอบครัว', strategy: 'วางแผน', party: 'ปาร์ตี้', coop: 'ร่วมมือ' };
+  const editId = new URLSearchParams(location.search).get('id');
+
+  const fName = document.getElementById('fName');
+  const fCat = document.getElementById('fCat');
+  const fPrice = document.getElementById('fPrice');
+  const fStock = document.getElementById('fStock');
+  const fSold = document.getElementById('fSold');
+  const fPlayers = document.getElementById('fPlayers');
+  const fEmoji = document.getElementById('fEmoji');
+  const fImg = document.getElementById('fImg');
+  const fBg = document.getElementById('fBg');
+  const alertBox = document.getElementById('alertBox');
+  const submitBtn = document.getElementById('submitBtn');
+
+  function showAlert(msg, type = 'danger') {
+    alertBox.textContent = msg;
+    alertBox.className = `alert alert-${type}`;
+  }
+
+  function updatePreview() {
+    const price = Number(fPrice.value) || 0;
+    const rent = Math.max(60, Math.round(price * 0.12 / 10) * 10);
+    document.getElementById('pvName').textContent = fName.value.trim() || 'ชื่อบอร์ดเกม';
+    document.getElementById('pvCat').textContent = CAT_LABEL[fCat.value] || 'หมวดหมู่';
+    document.getElementById('pvMeta').textContent = fPlayers.value.trim() || 'ภาษาไทย';
+    document.getElementById('pvPrice').textContent = '฿' + price.toLocaleString('en-US');
+    document.getElementById('pvRent').textContent = '฿' + rent.toLocaleString('en-US');
+    document.getElementById('pvEmoji').textContent = fEmoji.value.trim() || '🎲';
+    document.getElementById('pvArt').style.background = fBg.value;
+
+    const pvImg = document.getElementById('pvImg');
+    const url = fImg.value.trim();
+    if (/^https?:\/\/.+/i.test(url)) {
+      pvImg.src = url;
+      pvImg.classList.remove('d-none');
+    } else {
+      pvImg.classList.add('d-none');
+    }
+  }
+
+  [fName, fCat, fPrice, fPlayers, fEmoji, fImg, fBg].forEach(el => {
+    el.addEventListener('input', updatePreview);
+    el.addEventListener('change', updatePreview);
+  });
+
+  function setValid(el, ok) {
+    el.classList.toggle('is-invalid', !ok);
+    el.classList.toggle('is-valid', ok);
+    return ok;
+  }
+
+  function validateForm() {
+    const imgVal = fImg.value.trim();
+    const okName = setValid(fName, fName.value.trim().length >= 2);
+    const okCat = setValid(fCat, Boolean(fCat.value));
+    const okPrice = setValid(fPrice, fPrice.value !== '' && !isNaN(fPrice.value) && Number(fPrice.value) >= 0);
+    const okStock = setValid(fStock, fStock.value !== '' && !isNaN(fStock.value) && Number(fStock.value) >= 0);
+    const okImg = setValid(fImg, imgVal === '' || /^https?:\/\/.+/i.test(imgVal));
+    return okName && okCat && okPrice && okStock && okImg;
+  }
+
+  async function loadExisting() {
+    if (!editId) return;
+    document.getElementById('formKicker').textContent = 'Update';
+    document.getElementById('formTitle').textContent = 'แก้ไขข้อมูลบอร์ดเกม';
+    submitBtn.textContent = 'บันทึกการแก้ไข';
+
+    try {
+      const res = await fetch(`/api/games/${encodeURIComponent(editId)}`);
+      const g = await res.json();
+      if (!res.ok) throw new Error(g.message || 'ไม่พบข้อมูลเกม');
+
+      fName.value = g.name || '';
+      fCat.value = g.cat || '';
+      fPrice.value = g.price ?? '';
+      fStock.value = g.stock ?? 0;
+      fSold.value = g.sold ?? 0;
+      fPlayers.value = g.players || '';
+      fEmoji.value = g.emoji || '🎲';
+      fImg.value = g.img || '';
+      if (g.bg) {
+        if (![...fBg.options].some(o => o.value === g.bg)) {
+          fBg.add(new Option('สีเดิมของเกมนี้', g.bg));
+        }
+        fBg.value = g.bg;
+      }
+      updatePreview();
+    } catch (err) {
+      showAlert(err.message);
+      submitBtn.disabled = true;
+    }
+  }
+
+  document.getElementById('gameForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    const payload = {
+      name: fName.value.trim(),
+      cat: fCat.value,
+      price: Number(fPrice.value),
+      stock: Number(fStock.value),
+      sold: Number(fSold.value) || 0,
+      players: fPlayers.value.trim() || 'ภาษาไทย',
+      emoji: fEmoji.value.trim() || '🎲',
+      img: fImg.value.trim(),
+      bg: fBg.value
+    };
+
+    const url = editId ? `/api/games/${encodeURIComponent(editId)}` : '/api/games';
+    const method = editId ? 'PUT' : 'POST';
+
+    submitBtn.disabled = true;
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'บันทึกไม่สำเร็จ');
+
+      showAlert(editId ? 'แก้ไขข้อมูลเรียบร้อย กำลังกลับหน้ารายการ...' : 'เพิ่มข้อมูลเรียบร้อย กำลังกลับหน้ารายการ...', 'success');
+      setTimeout(() => { location.href = 'manage.html'; }, 800);
+    } catch (err) {
+      showAlert(err.message);
+      submitBtn.disabled = false;
+    }
+  });
+
+  updatePreview();
+  loadExisting();
+</script>
+<script>
+  const adminName = sessionStorage.getItem('mh_admin_user') || 'admin';
+  const adminBadgeName = document.getElementById('adminBadgeName');
+  if (adminBadgeName) adminBadgeName.textContent = adminName;
+
+  document.getElementById('adminLogoutBtn')?.addEventListener('click', () => {
+    sessionStorage.removeItem('mh_admin');
+    sessionStorage.removeItem('mh_admin_user');
+    location.href = 'index.html';
+  });
+</script>
+</body>
+</html>
